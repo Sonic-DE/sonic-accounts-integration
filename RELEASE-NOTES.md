@@ -2,6 +2,10 @@
 
 Sonic Accounts Integration connects your online accounts to SonicDE, so your apps can use them without asking you to sign in again and again.
 
+## Unreleased
+
+- Behind the scenes: programs that use online accounts now build against an installed copy without needing the build machine's own files.
+
 ## 26.08.3 (2026-11-10)
 
 No SonicDE-specific changes in this release; it brings the package up to date with upstream.

@@ -105,7 +105,8 @@ target_include_directories(kaccounts
 )
 
 target_include_directories(kaccounts SYSTEM
-    PUBLIC "${ACCOUNTSQT_INCLUDE_DIRS}"
+    # Installed users get it from the linked AccountsQt target, not this build's absolute path.
+    PUBLIC "$<BUILD_INTERFACE:${ACCOUNTSQT_INCLUDE_DIRS}>"
     PRIVATE "${SIGNONQT_INCLUDE_DIRS}"
 )
 set_target_properties(kaccounts PROPERTIES VERSION   ${KACCOUNTS_VERSION}
