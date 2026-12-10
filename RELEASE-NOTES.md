@@ -4,7 +4,7 @@ Sonic Accounts Integration connects your online accounts to SonicDE, so your app
 
 ## Unreleased
 
-- Behind the scenes: programs that use online accounts now build against an installed copy without needing the build machine's own files.
+- Behind the scenes: programs that use online accounts now build against an installed copy without needing the build machine's own files, and the build no longer warns about an outdated account check.
 
 ## 26.08.3 (2026-11-10)
 

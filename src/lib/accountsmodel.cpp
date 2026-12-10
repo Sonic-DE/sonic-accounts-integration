@@ -152,7 +152,7 @@ QVariant AccountsModel::data(const QModelIndex &index, int role) const
                 break;
             }
             case EnabledRole:
-                data.setValue(account->enabled());
+                data.setValue(account->isEnabled());
                 break;
             case CredentialsIdRole:
                 data.setValue(account->credentialsId());
