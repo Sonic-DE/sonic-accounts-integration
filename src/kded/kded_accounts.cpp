@@ -5,7 +5,6 @@
  */
 
 #include "kded_accounts.h"
-#include "debug.h"
 #include "kaccountsdplugin.h"
 
 #include <core.h>
@@ -14,13 +13,16 @@
 #include <KPluginMetaData>
 
 #include <QCoreApplication>
-#include <QDebug>
 #include <QDir>
 #include <QPluginLoader>
 
 #include <Accounts/AccountService>
 #include <Accounts/Manager>
 #include <Accounts/Service>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.accounts.kded")
 
 K_PLUGIN_CLASS_WITH_JSON(KDEDAccounts, "kded_accounts.json")
 
@@ -34,14 +36,14 @@ KDEDAccounts::KDEDAccounts(QObject *parent, const QList<QVariant> &)
     const QVector<KPluginMetaData> data = KPluginMetaData::findPlugins(QStringLiteral("kaccounts/daemonplugins"));
     for (const KPluginMetaData &metadata : data) {
         if (!metadata.isValid()) {
-            qCDebug(KACCOUNTS_KDED_LOG) << "Invalid metadata" << metadata.name();
+            sonicDebug() << "Invalid metadata" << metadata.name();
             continue;
         }
 
         const auto result = KPluginFactory::instantiatePlugin<KAccounts::KAccountsDPlugin>(metadata, this, {});
 
         if (!result) {
-            qCDebug(KACCOUNTS_KDED_LOG) << "Error loading plugin" << metadata.name() << result.errorString;
+            sonicDebug() << "Error loading plugin" << metadata.name() << result.errorString;
             continue;
         }
 
@@ -64,7 +66,7 @@ void KDEDAccounts::startDaemon()
 
 void KDEDAccounts::monitorAccount(const Accounts::AccountId id)
 {
-    qCDebug(KACCOUNTS_KDED_LOG) << "Monitor account" << id;
+    sonicDebug() << "Monitor account" << id;
     Accounts::Account *acc = KAccounts::accountsManager()->account(id);
     const Accounts::ServiceList services = acc->services();
     for (const Accounts::Service &service : services) {
@@ -77,7 +79,7 @@ void KDEDAccounts::monitorAccount(const Accounts::AccountId id)
 
 void KDEDAccounts::accountCreated(const Accounts::AccountId id)
 {
-    qCDebug(KACCOUNTS_KDED_LOG) << "Created account" << id;
+    sonicDebug() << "Created account" << id;
     monitorAccount(id);
 
     const Accounts::Account *acc = KAccounts::accountsManager()->account(id);
@@ -90,7 +92,7 @@ void KDEDAccounts::accountCreated(const Accounts::AccountId id)
 
 void KDEDAccounts::accountRemoved(const Accounts::AccountId id)
 {
-    qCDebug(KACCOUNTS_KDED_LOG) << "Removed account" << id;
+    sonicDebug() << "Removed account" << id;
     for (KAccounts::KAccountsDPlugin *plugin : std::as_const(m_plugins)) {
         plugin->onAccountRemoved(id);
     }
@@ -99,7 +101,7 @@ void KDEDAccounts::accountRemoved(const Accounts::AccountId id)
 void KDEDAccounts::enabledChanged(const QString &serviceName, bool enabled)
 {
     if (serviceName.isEmpty()) {
-        qCDebug(KACCOUNTS_KDED_LOG) << "ServiceName is Empty";
+        sonicDebug() << "ServiceName is Empty";
         return;
     }
 

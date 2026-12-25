@@ -6,11 +6,9 @@
 
 #include "kioservices.h"
 #include "core.h"
-#include "debug.h"
 #include "getcredentialsjob.h"
 
 #include <QApplication>
-#include <QDebug>
 #include <QDirIterator>
 #include <QFile>
 #include <QStandardPaths>
@@ -25,6 +23,10 @@
 #include <KWallet>
 
 #include <Accounts/Manager>
+
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.accounts.webdav")
 
 using namespace KWallet;
 
@@ -41,15 +43,15 @@ void KIOServices::onAccountCreated(const Accounts::AccountId accId, const Accoun
 {
     for (const Accounts::Service &service : serviceList) {
         if (service.serviceType() != QLatin1String("dav-storage")) {
-            qCDebug(KACCOUNTS_DAV_LOG) << "Ignoring:" << service.serviceType();
+            sonicDebug() << "Ignoring:" << service.serviceType();
             continue;
         }
         if (isEnabled(accId, service.name())) {
-            qCDebug(KACCOUNTS_DAV_LOG) << "Already configured:" << service.name();
+            sonicDebug() << "Already configured:" << service.name();
             continue;
         }
 
-        qCDebug(KACCOUNTS_DAV_LOG) << "Creating:" << service.name() << "Of type:" << service.serviceType();
+        sonicDebug() << "Creating:" << service.name() << "Of type:" << service.serviceType();
         enableService(accId, service);
     }
 }
@@ -68,9 +70,9 @@ void KIOServices::onAccountRemoved(const Accounts::AccountId accId)
         }
 
         QString serviceName = i.fileName();
-        qCDebug(KACCOUNTS_DAV_LOG) << "Removing:" << serviceName;
+        sonicDebug() << "Removing:" << serviceName;
         serviceName = serviceName.mid(accountId.count(), serviceName.indexOf(QLatin1String(".desktop")) - accountId.count());
-        qCDebug(KACCOUNTS_DAV_LOG) << "Removing N: " << serviceName;
+        sonicDebug() << "Removing N: " << serviceName;
         disableService(accId, serviceName);
     }
 }
@@ -78,11 +80,11 @@ void KIOServices::onAccountRemoved(const Accounts::AccountId accId)
 void KIOServices::onServiceEnabled(const Accounts::AccountId accId, const Accounts::Service &service)
 {
     if (service.serviceType() != QLatin1String("dav-storage")) {
-        qCDebug(KACCOUNTS_DAV_LOG) << "Ignoring:" << service.serviceType();
+        sonicDebug() << "Ignoring:" << service.serviceType();
         return;
     }
     if (isEnabled(accId, service.name())) {
-        qCDebug(KACCOUNTS_DAV_LOG) << "Already configured:" << service.name();
+        sonicDebug() << "Already configured:" << service.name();
         return;
     }
 
@@ -92,11 +94,11 @@ void KIOServices::onServiceEnabled(const Accounts::AccountId accId, const Accoun
 void KIOServices::onServiceDisabled(const Accounts::AccountId accId, const Accounts::Service &service)
 {
     if (service.serviceType() != QLatin1String("dav-storage")) {
-        qCDebug(KACCOUNTS_DAV_LOG) << "Ignoring:" << service.serviceType();
+        sonicDebug() << "Ignoring:" << service.serviceType();
         return;
     }
     if (!isEnabled(accId, service.name())) {
-        qCDebug(KACCOUNTS_DAV_LOG) << "Already not configured:" << service.name();
+        sonicDebug() << "Already not configured:" << service.name();
         return;
     }
 
@@ -172,12 +174,12 @@ QCoro::Task<void> KIOServices::createNetAttach(const Accounts::AccountId account
     QDir saveDir(folderPath);
     if (!saveDir.exists()) {
         if (!saveDir.mkpath(folderPath)) {
-            qCWarning(KACCOUNTS_DAV_LOG) << "Directory" << folderPath << "for storage couldn't be created!";
+            sonicWarning() << "Directory" << folderPath << "for storage couldn't be created!";
         }
     }
     const QString desktopFilePath = folderPath + QString::number(accountId) + QLatin1Char('_') + service.name() + QStringLiteral(".desktop");
 
-    qCDebug(KACCOUNTS_DAV_LOG) << "Creating knetAttach place" << desktopFilePath << url.host() << url.toString();
+    sonicDebug() << "Creating knetAttach place" << desktopFilePath << url.host() << url.toString();
 
     KConfig _desktopFile(desktopFilePath, KConfig::SimpleConfig);
     KConfigGroup desktopFile(&_desktopFile, QStringLiteral("Desktop Entry"));
@@ -257,7 +259,7 @@ QCoro::Task<void> KIOServices::removeNetAttach(const QString &_id)
     path.append(QStringLiteral("/remoteview/") + id + QStringLiteral(".desktop"));
 
     if (!QFileInfo::exists(path)) {
-        qCWarning(KACCOUNTS_DAV_LOG) << "removeNetAttach: File not found" << path;
+        sonicWarning() << "removeNetAttach: File not found" << path;
         co_return;
     }
 
@@ -267,7 +269,7 @@ QCoro::Task<void> KIOServices::removeNetAttach(const QString &_id)
     const QUrl url(desktopFile.readEntry("URL", QUrl()));
     Q_ASSERT(!url.isEmpty());
 
-    qCDebug(KACCOUNTS_DAV_LOG) << url.userName() << url.host() << url;
+    sonicDebug() << url.userName() << url.host() << url;
 
     QFile::remove(path);
     org::kde::KDirNotify::emitFilesRemoved(QList<QUrl>() << QUrl(QStringLiteral("remote:/") + id));

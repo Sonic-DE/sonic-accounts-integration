@@ -8,6 +8,9 @@
 #include "core.h"
 
 #include <Accounts/Manager>
+#include <Sonic/Logging/Log>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.accounts.library")
 
 class CorePrivate
 {

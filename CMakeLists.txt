@@ -43,7 +43,6 @@ include(GenerateExportHeader)
 include(FeatureSummary)
 include(ECMQmlModule)
 include(ECMDeprecationSettings)
-include(ECMQtDeclareLoggingCategory)
 
 set(KACCOUNTS_SOVERSION "2")
 set(ACCOUNTSQT_DEP_VERSION "1.16")
@@ -66,6 +65,7 @@ set_package_properties(SignOnQt${QT_MAJOR_VERSION} PROPERTIES DESCRIPTION "D-Bus
    PURPOSE "Required for building this module")
 
 find_package(QCoro${QT_MAJOR_VERSION} REQUIRED COMPONENTS Core)
+find_package(SonicLogging ${KF_MIN_VERSION} CONFIG REQUIRED)
 
 qcoro_enable_coroutines()
 
@@ -80,12 +80,6 @@ add_subdirectory(src)
 if(NOT KF6_COMPAT_BUILD)
    ki18n_install(po)
 endif()
-
-ecm_qt_install_logging_categories(
-    EXPORT KAccounts
-    FILE kaccounts.categories
-    DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR}
-)
 
 file(GLOB_RECURSE ALL_CLANG_FORMAT_SOURCE_FILES *.cpp *.h)
 list(FILTER ALL_CLANG_FORMAT_SOURCE_FILES EXCLUDE REGEX ".*\\.ccls-cache/.*")

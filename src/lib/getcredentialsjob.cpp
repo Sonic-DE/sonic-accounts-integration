@@ -5,7 +5,6 @@
  */
 #include "getcredentialsjob.h"
 #include "core.h"
-#include "debug.h"
 
 #include <Accounts/Account>
 #include <Accounts/AccountService>
@@ -15,7 +14,8 @@
 
 #include <KLocalizedString>
 
-#include <QDebug>
+#include <Sonic/Logging/Log>
+
 #include <QTimer>
 
 namespace KAccounts
@@ -46,13 +46,13 @@ void GetCredentialsJob::Private::getCredentials()
 {
     Accounts::Account *acc = manager->account(id);
     if (!acc) {
-        qCWarning(KACCOUNTS_LIB_LOG) << "Unable to find account for id" << id;
+        sonicWarning() << "Unable to find account for id" << id;
         if (repeatedTries < 3) {
-            qCDebug(KACCOUNTS_LIB_LOG) << "Retrying in 2s";
+            sonicDebug() << "Retrying in 2s";
             QTimer::singleShot(2000, q, SLOT(getCredentials()));
             repeatedTries++;
         } else {
-            qCDebug(KACCOUNTS_LIB_LOG) << repeatedTries << "ending with error";
+            sonicDebug() << repeatedTries << "ending with error";
             q->setError(KJob::UserDefinedError);
             q->setErrorText(i18n("Could not find account"));
             q->emitResult();
@@ -67,7 +67,7 @@ void GetCredentialsJob::Private::getCredentials()
     SignOn::Identity *identity = SignOn::Identity::existingIdentity(acc->credentialsId(), q);
 
     if (!identity) {
-        qCWarning(KACCOUNTS_LIB_LOG) << "Unable to find identity for account id" << id;
+        sonicWarning() << "Unable to find identity for account id" << id;
         q->setError(KJob::UserDefinedError);
         q->setErrorText(i18n("Could not find credentials"));
         q->emitResult();
@@ -77,7 +77,7 @@ void GetCredentialsJob::Private::getCredentials()
     authData[QStringLiteral("AccountUsername")] = acc->value(QStringLiteral("username")).toString();
     QPointer<SignOn::AuthSession> authSession = identity->createSession(authMethod.isEmpty() ? serviceAuthData.method() : authMethod);
     if (!authSession) {
-        qCWarning(KACCOUNTS_LIB_LOG) << "Unable to create auth session for" << authMethod << serviceAuthData.method();
+        sonicWarning() << "Unable to create auth session for" << authMethod << serviceAuthData.method();
         q->setError(KJob::UserDefinedError);
         q->setErrorText(i18n("Could not create auth session"));
         q->emitResult();
@@ -89,8 +89,8 @@ void GetCredentialsJob::Private::getCredentials()
         q->emitResult();
     });
 
-    QObject::connect(authSession.data(), &SignOn::AuthSession::error, q, [this](const SignOn::Error &error) {
-        qCDebug(KACCOUNTS_LIB_LOG) << error.message();
+    QObject::connect(authSession.data(), &SignOn::AuthSession::error, q, [this](const SignOn::Error& error) {
+        sonicDebug() << error.message();
         q->setError(KJob::UserDefinedError);
         q->setErrorText(error.message());
         q->emitResult();

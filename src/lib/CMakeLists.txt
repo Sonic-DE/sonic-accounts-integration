@@ -98,6 +98,7 @@ target_link_libraries (kaccounts
         Qt::Gui
     PRIVATE
         ${SIGNONQT_LIBRARIES}
+        Sonic::Logging
 )
 
 target_include_directories(kaccounts
@@ -113,11 +114,6 @@ set_target_properties(kaccounts PROPERTIES VERSION   ${KACCOUNTS_VERSION}
                                            SOVERSION ${KACCOUNTS_SOVERSION}
                                            EXPORT_NAME KAccounts${KACCOUNTS_SUFFIX}
                                            LIBRARY_OUTPUT_NAME kaccounts${KACCOUNTS_SUFFIX}
-)
-
-ecm_qt_declare_logging_category(kaccounts HEADER debug.h IDENTIFIER KACCOUNTS_LIB_LOG CATEGORY_NAME org.kde.kaccounts.lib
-    DESCRIPTION "KAccounts Library"
-    EXPORT KAccounts
 )
 
 configure_package_config_file(

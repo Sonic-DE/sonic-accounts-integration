@@ -7,11 +7,10 @@
 #include "changeaccountdisplaynamejob.h"
 
 #include "core.h"
-#include "debug.h"
 
 #include <Accounts/Manager>
 #include <KLocalizedString>
-#include <QDebug>
+#include <Sonic/Logging/Log>
 
 namespace KAccounts
 {
@@ -72,17 +71,17 @@ void ChangeAccountDisplayNameJob::start()
                 });
                 account->sync();
             } else {
-                qCWarning(KACCOUNTS_LIB_LOG) << "No account found with the ID" << d->accountId;
+                sonicWarning() << "No account found with the ID" << d->accountId;
                 setErrorText(i18n("No account found with the ID %1").arg(d->accountId));
                 emitResult();
             }
         } else {
-            qCWarning(KACCOUNTS_LIB_LOG) << "No accounts manager, this is not awesome.";
+            sonicWarning() << "No accounts manager, this is not awesome.";
             setErrorText(i18n("No accounts manager, this is not awesome."));
             emitResult();
         }
     } else {
-        qCWarning(KACCOUNTS_LIB_LOG) << "Setting an account display name to empty is a terrible idea, and we refuse to do that";
+        sonicWarning() << "Setting an account display name to empty is a terrible idea, and we refuse to do that";
         setErrorText(i18n("The display name cannot be empty"));
         emitResult();
     }

@@ -6,18 +6,17 @@
 
 #include "uipluginsmanager.h"
 
-#include "debug.h"
 #include "kaccountsuiplugin.h"
 
 #include <KPluginMetaData>
 #include <QCoreApplication>
-#include <QDebug>
 #include <QDir>
 #include <QGuiApplication>
 #include <QHash>
 #include <QPluginLoader>
 #include <QStringList>
 #include <QWindow>
+#include <Sonic/Logging/Log>
 
 namespace KAccounts
 {
@@ -54,24 +53,24 @@ void UiPluginsManagerPrivate::loadPlugins()
         QPluginLoader loader(plugin.fileName());
 
         if (!loader.load()) {
-            qCWarning(KACCOUNTS_LIB_LOG) << "Could not create KAccountsUiPlugin:" << plugin.fileName() << loader.errorString();
+            sonicWarning() << "Could not create KAccountsUiPlugin:" << plugin.fileName() << loader.errorString();
             continue;
         }
 
         if (QObject *obj = loader.instance()) {
             KAccountsUiPlugin *ui = qobject_cast<KAccountsUiPlugin *>(obj);
             if (!ui) {
-                qCDebug(KACCOUNTS_LIB_LOG) << "Plugin could not be converted to an KAccountsUiPlugin" << plugin.fileName();
+                sonicDebug() << "Plugin could not be converted to an KAccountsUiPlugin" << plugin.fileName();
                 continue;
             }
 
-            qCDebug(KACCOUNTS_LIB_LOG) << "Adding plugin" << ui << plugin.fileName();
+            sonicDebug() << "Adding plugin" << ui << plugin.fileName();
             const QWindowList topLevelWindows = QGuiApplication::topLevelWindows();
             if (topLevelWindows.size() == 1) {
                 QWindow *topLevelWindow = topLevelWindows.at(0);
                 obj->setProperty("transientParent", QVariant::fromValue(topLevelWindow));
             } else {
-                qCWarning(KACCOUNTS_LIB_LOG) << "Unexpected topLevelWindows found:" << topLevelWindows.size() << "please report a bug";
+                sonicWarning() << "Unexpected topLevelWindows found:" << topLevelWindows.size() << "please report a bug";
             }
 
             // When the plugin has finished building the UI, show it right away
@@ -80,11 +79,11 @@ void UiPluginsManagerPrivate::loadPlugins()
             pluginsForNames.insert(plugin.pluginId(), ui);
             const auto services = ui->supportedServicesForConfig();
             for (const QString &service : services) {
-                qCDebug(KACCOUNTS_LIB_LOG) << " Adding service" << service;
+                sonicDebug() << " Adding service" << service;
                 pluginsForServices.insert(service, ui);
             }
         } else {
-            qCDebug(KACCOUNTS_LIB_LOG) << "Plugin could not create instance" << plugin.fileName();
+            sonicDebug() << "Plugin could not create instance" << plugin.fileName();
         }
     }
 

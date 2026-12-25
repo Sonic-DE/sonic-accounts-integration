@@ -7,11 +7,10 @@
 #include "removeaccountjob.h"
 
 #include "core.h"
-#include "debug.h"
 
 #include <Accounts/Manager>
-#include <QDebug>
 #include <SignOn/Identity>
+#include <Sonic/Logging/Log>
 
 namespace KAccounts
 {
@@ -68,11 +67,11 @@ void RemoveAccountJob::start()
             account->remove();
             account->sync();
         } else {
-            qCWarning(KACCOUNTS_LIB_LOG) << "No account found with the ID" << d->accountId;
+            sonicWarning() << "No account found with the ID" << d->accountId;
             emitResult();
         }
     } else {
-        qCWarning(KACCOUNTS_LIB_LOG) << "No accounts manager, this is not awesome.";
+        sonicWarning() << "No accounts manager, this is not awesome.";
         emitResult();
     }
 }

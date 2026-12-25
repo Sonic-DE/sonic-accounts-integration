@@ -6,11 +6,11 @@
 #include "createaccountjob.h"
 
 #include "core.h"
-#include "debug.h"
 #include "kaccountsuiplugin.h"
 #include "uipluginsmanager.h"
 
-#include <QDebug>
+#include <Sonic/Logging/Log>
+
 #include <QDir>
 #include <QPluginLoader>
 
@@ -39,7 +39,7 @@ CreateAccountJob::CreateAccountJob(const QString &providerName, QObject *parent)
 
 void CreateAccountJob::start()
 {
-    qCDebug(KACCOUNTS_LIB_LOG) << m_providerName;
+    sonicDebug() << m_providerName;
     QMetaObject::invokeMethod(this, "processSession");
 }
 
@@ -53,7 +53,7 @@ void CreateAccountJob::processSession()
     m_accInfo = new Accounts::AccountService(m_account, service, this);
 
     const QString pluginName = m_account->provider().pluginName();
-    qCDebug(KACCOUNTS_LIB_LOG) << "Looking for plugin" << pluginName;
+    sonicDebug() << "Looking for plugin" << pluginName;
     if (!pluginName.isEmpty()) {
         loadPluginAndShowDialog(pluginName);
     } else {
@@ -67,8 +67,8 @@ void CreateAccountJob::processSession()
         m_identity->storeCredentials();
 
         connect(m_identity, &SignOn::Identity::info, this, &CreateAccountJob::info);
-        connect(m_identity, &SignOn::Identity::error, [=](const SignOn::Error &err) {
-            qCDebug(KACCOUNTS_LIB_LOG) << "Error storing identity:" << err.message();
+        connect(m_identity, &SignOn::Identity::error, [=](const SignOn::Error& err) {
+            sonicDebug() << "Error storing identity:" << err.message();
         });
 
         QVariantMap data = m_accInfo->authData().parameters();
@@ -76,7 +76,7 @@ void CreateAccountJob::processSession()
 
         SignOn::SessionData sessionData(data);
         SignOn::AuthSessionP session = m_identity->createSession(m_accInfo->authData().method());
-        qCDebug(KACCOUNTS_LIB_LOG) << "Starting auth session with" << m_accInfo->authData().method();
+        sonicDebug() << "Starting auth session with" << m_accInfo->authData().method();
         connect(session, &SignOn::AuthSession::error, this, &CreateAccountJob::sessionError);
         connect(session, &SignOn::AuthSession::response, this, &CreateAccountJob::sessionResponse);
 
@@ -89,7 +89,7 @@ void CreateAccountJob::loadPluginAndShowDialog(const QString &pluginName)
     KAccountsUiPlugin *ui = KAccounts::UiPluginsManager::pluginForName(pluginName);
 
     if (!ui) {
-        qCDebug(KACCOUNTS_LIB_LOG) << "Plugin could not be loaded:" << pluginName;
+        sonicDebug() << "Plugin could not be loaded:" << pluginName;
         pluginError(i18nc("The %1 is for plugin name, eg. Could not load UI plugin", "Could not load %1 plugin, please check your installation", pluginName));
         return;
     }
@@ -115,8 +115,8 @@ void CreateAccountJob::startAuthSession(const QVariantMap &data)
     m_identity->storeCredentials();
 
     connect(m_identity, &SignOn::Identity::info, this, &CreateAccountJob::info);
-    connect(m_identity, &SignOn::Identity::error, [=](const SignOn::Error &err) {
-        qCDebug(KACCOUNTS_LIB_LOG) << "Error storing identity:" << err.message();
+    connect(m_identity, &SignOn::Identity::error, [=](const SignOn::Error& err) {
+        sonicDebug() << "Error storing identity:" << err.message();
     });
 
     auto i = data.constBegin();
@@ -132,7 +132,7 @@ void CreateAccountJob::startAuthSession(const QVariantMap &data)
 
     SignOn::SessionData sessionData(authData);
     SignOn::AuthSessionP session = m_identity->createSession(m_accInfo->authData().method());
-    qCDebug(KACCOUNTS_LIB_LOG) << "Starting auth session with" << m_accInfo->authData().method();
+    sonicDebug() << "Starting auth session with" << m_accInfo->authData().method();
     connect(session, &SignOn::AuthSession::error, this, &CreateAccountJob::sessionError);
     connect(session, &SignOn::AuthSession::response, this, &CreateAccountJob::sessionResponse);
 
@@ -192,7 +192,7 @@ void CreateAccountJob::pluginCancelled()
 
 void CreateAccountJob::sessionResponse(const SignOn::SessionData & /*data*/)
 {
-    qCDebug(KACCOUNTS_LIB_LOG) << "Received session response";
+    sonicDebug() << "Received session response";
 
     m_done = true;
     m_identity->queryInfo();
@@ -200,11 +200,11 @@ void CreateAccountJob::sessionResponse(const SignOn::SessionData & /*data*/)
 
 void CreateAccountJob::info(const SignOn::IdentityInfo &info)
 {
-    qCDebug(KACCOUNTS_LIB_LOG) << "Info:";
-    qCDebug(KACCOUNTS_LIB_LOG) << "\tId:" << info.id();
-    qCDebug(KACCOUNTS_LIB_LOG) << "\tcaption:" << info.caption();
-    qCDebug(KACCOUNTS_LIB_LOG) << "\towner:" << info.owner();
-    qCDebug(KACCOUNTS_LIB_LOG) << "\tuserName:" << info.userName();
+    sonicDebug() << "Info:";
+    sonicDebug() << "\tId:" << info.id();
+    sonicDebug() << "\tcaption:" << info.caption();
+    sonicDebug() << "\towner:" << info.owner();
+    sonicDebug() << "\tuserName:" << info.userName();
 
     if (!m_done) {
         return;
@@ -258,7 +258,7 @@ void CreateAccountJob::sessionError(const SignOn::Error &signOnError)
         // Guard against SignOn sending two error() signals
         return;
     }
-    qCWarning(KACCOUNTS_LIB_LOG) << "Error:" << signOnError.message();
+    sonicWarning() << "Error:" << signOnError.message();
 
     setError(KJob::UserDefinedError);
     setErrorText(i18n("There was an error while trying to process the request: %1", signOnError.message()));
